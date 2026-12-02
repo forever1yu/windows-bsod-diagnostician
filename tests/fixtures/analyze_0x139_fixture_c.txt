@@ -1,0 +1,76 @@
+*******************************************************************************
+*                                                                             *
+*                        Bugcheck Analysis                                    *
+*                                                                             *
+*******************************************************************************
+
+KERNEL_SECURITY_CHECK_FAILURE (139)
+A kernel component has corrupted a critical data structure.  The corrupted
+data structure is a type of kernel mode which tracks thread information.
+Arguments:
+Arg1: 0000000000000003, A LIST_ENTRY has been corrupted (i.e. double remove)
+Arg2: ffffba8c2e03f090, Address of the trap frame for the exception that caused the bugcheck
+Arg3: ffffba8c2e03efe8, Reserved
+Arg4: 0000000000000000, Reserved
+
+Debugging Details:
+------------------
+
+KEY_VALUES_STRING: 1
+
+    Key  : Analysis.CPU.mSec
+    Value: 1102
+
+BUGCHECK_CODE:  139
+BUGCHECK_P1: 3
+BUGCHECK_P2: ffffba8c2e03f090
+BUGCHECK_P3: ffffba8c2e03efe8
+BUGCHECK_P4: 0
+
+FAST_FAIL:  CORRUPT_LIST_ENTRY
+
+DUMP_FILE_ATTRIBUTES: 0x8
+  Kernel Generated Triage Dump File
+
+FAULTING_THREAD:  ffffba8c2f2b30c0
+
+PROCESS_NAME:  someapp.exe
+
+TRAP_FRAME:  ffffba8c2e03f090 -- (.trap 0xffffba8c2e03f090)
+NOTE: The trap frame does not contain all registers.
+Some register values may be zeroed or incorrect.
+rax=0000000000000003 rbx=0000000000000000 rcx=ffffba8c2f2b30c0
+rdx=0000000000000000 rsi=0000000000000000 rdi=0000000000000000
+rip=fffff80673cb17c0 rsp=ffffba8c2e03f1c0 rbp=ffffba8c2f2b30c0
+
+STACK_TEXT:
+fffff806`73cb17c0     e8eb0f0000      call    nt!RtlpHpSegPageRangeFromIndex+0x6b
+nt!ExFreePool+0x2a9
+nt!ExFreePoolWithTag+0x1a
+someapp!SomeFunction+0x44
+nt!PspSystemThreadStartup+0x5c
+
+SYMBOL_NAME:  nt!ExFreePool+0x2a9
+
+MODULE_NAME: nt
+
+IMAGE_NAME:  ntkrnlmp.exe
+
+STACK_COMMAND:  .trap ; kb
+
+BUCKET_ID_FUNC_OFFSET:  2a9
+
+FAILURE_BUCKET_ID:  KERNEL_SECURITY_CHECK_FAILURE
+
+OS_VERSION:  10.0.26200.1
+
+BUILDLAB_STR:  25H2_release
+
+OSPLATFORM_TYPE:  x64
+
+OSNAME:  Windows 11
+
+FAILURE_ID_HASH:  {6f0e9a31-1b2c-4d5e-8f90-aa11bb22cc33}
+
+Followup:     MachineOwner
+----------

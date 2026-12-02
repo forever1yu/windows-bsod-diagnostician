@@ -1,0 +1,32 @@
+[
+  {
+    "BugCheckCode": "0xa",
+    "BugCheckName": "IRQL_NOT_LESS_OR_EQUAL",
+    "FastFailCode": null,
+    "BugCheckParameters": ["0x10", "0x2", "0x0", "0xfffff801e38c9fab"],
+    "ProcessName": "dwm.exe",
+    "FailureBucketId": "AV_nt!MiInsertPageInFreeOrZeroedList",
+    "FailureHash": "{779c7427-9286-2607-95ab-7b33d42c5f3a}",
+    "SymbolName": "nt!MiInsertPageInFreeOrZeroedList+0x2bb",
+    "ModuleName": "nt",
+    "ImageName": "ntkrnlmp.exe",
+    "StackTraceFunctions": ["nt!MiInsertPageInFreeOrZeroedList", "nt!MmZeroPageThread", "nt!PspSystemThreadStartup"],
+    "OsVersion": "10.0.26200.1",
+    "BiosVersion": null
+  },
+  {
+    "BugCheckCode": "0xa",
+    "BugCheckName": "IRQL_NOT_LESS_OR_EQUAL",
+    "FastFailCode": null,
+    "BugCheckParameters": ["0x10", "0x2", "0x0", "0xfffff801e38c9fab"],
+    "ProcessName": "msedge.exe",
+    "FailureBucketId": "AV_nt!MiInsertPageInFreeOrZeroedList",
+    "FailureHash": "{779c7427-9286-2607-95ab-7b33d42c5f3a}",
+    "SymbolName": "nt!MiInsertPageInFreeOrZeroedList+0x2bb",
+    "ModuleName": "nt",
+    "ImageName": "ntkrnlmp.exe",
+    "StackTraceFunctions": ["nt!MiInsertPageInFreeOrZeroedList", "nt!MmZeroPageThread", "nt!PspSystemThreadStartup"],
+    "OsVersion": "10.0.26200.1",
+    "BiosVersion": null
+  }
+]

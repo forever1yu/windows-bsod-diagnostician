@@ -1,0 +1,7 @@
+interface:
+  display_name: "Windows BSOD Diagnostician"
+  short_description: "Read-only BSOD evidence collection, WinDbg/cdb output parsing, crash-history correlation, and conservative confidence ranking."
+  default_prompt: "Use $windows-bsod-diagnostician to diagnose a Windows BSOD. It performs read-only evidence discovery, parses WinDbg/cdb !analyze -v output, correlates crash history, and produces a confidence-ranked report with safety-labeled recommendations. It never auto-repairs, never auto-elevates, and never modifies system state."
+
+policy:
+  allow_implicit_invocation: true

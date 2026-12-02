@@ -1,0 +1,80 @@
+*******************************************************************************
+*                                                                             *
+*                        Bugcheck Analysis                                    *
+*                                                                             *
+*******************************************************************************
+
+IRQL_NOT_LESS_OR_EQUAL (a)
+An attempt was made to access a pageable (or completely invalid) address at an
+interrupt request level (IRQL) that is too high.  This is usually
+caused by drivers using improper addresses.
+If a kernel debugger is available get the stack backtrace.
+Arguments:
+Arg1: 0000000000000010, memory referenced
+Arg2: 0000000000000002, IRQL
+Arg3: 0000000000000000, value 0 = read operation, 1 = write operation
+Arg4: fffff801e38c9fab, address which referenced memory
+
+Debugging Details:
+------------------
+
+KEY_VALUES_STRING: 1
+
+    Key  : Analysis.CPU.mSec
+    Value: 1659
+
+    Key  : Analysis.Elapsed.mSec
+    Value: 2040
+
+BUGCHECK_CODE:  a
+BUGCHECK_P1: 10
+BUGCHECK_P2: 2
+BUGCHECK_P3: 0
+BUGCHECK_P4: fffff801e38c9fab
+
+DUMP_FILE_ATTRIBUTES: 0x8
+  Kernel Generated Triage Dump File
+
+FAULTING_THREAD:  ffffba8c1f2a9080
+
+PROCESS_NAME:  dwm.exe
+
+TRAP_FRAME:  ffffba8c2e03f090 -- (.trap 0xffffba8c2e03f090)
+NOTE: The trap frame does not contain all registers.
+Some register values may be zeroed or incorrect.
+rax=0000000000000010 rbx=0000000000000000 rcx=ffffba8c1f2a9080
+rdx=0000000000000000 rsi=0000000000000000 rdi=0000000000000000
+rip=fffff801e38c9fab rsp=ffffba8c2e03f1c0 rbp=ffffba8c1f2a9080
+
+STACK_TEXT:
+fffff801`e38c9fab     488b01          mov     rax,qword ptr [rcx]
+fffff801`e38c9fae     488b08          mov     rcx,qword ptr [rax]
+fffff801`e38c9fb1     488b11          mov     rdx,qword ptr [rcx]
+nt!MiInsertPageInFreeOrZeroedList+0x2bb
+nt!MmZeroPageThread+0x1a3
+nt!PspSystemThreadStartup+0x5c
+
+SYMBOL_NAME:  nt!MiInsertPageInFreeOrZeroedList+0x2bb
+
+MODULE_NAME: nt
+
+IMAGE_NAME:  ntkrnlmp.exe
+
+STACK_COMMAND:  .trap ; kb
+
+BUCKET_ID_FUNC_OFFSET:  2bb
+
+FAILURE_BUCKET_ID:  AV_nt!MiInsertPageInFreeOrZeroedList
+
+OS_VERSION:  10.0.26200.1
+
+BUILDLAB_STR:  25H2_release
+
+OSPLATFORM_TYPE:  x64
+
+OSNAME:  Windows 11
+
+FAILURE_ID_HASH:  {779c7427-9286-2607-95ab-7b33d42c5f3a}
+
+Followup:     MachineOwner
+----------
