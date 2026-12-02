@@ -1,8 +1,11 @@
-# Sanitization scope
+# Source and generated-data privacy
 
-This private repository is a curated source snapshot. Original Git history was not imported.
-Local usernames, personal identity fields and contact examples were removed or replaced.
-Real credentials, environment files, runtime logs, crash dumps, personal career records, cached dependencies and model checkpoints are excluded.
-Synthetic fixtures and technical documentation remain. Where included, upstream copyright/license notices are retained for attribution and compliance; these are not private contact records.
-Generated test results and the local provenance/audit manifest are kept outside this repository.
-The repository must remain private. Automated pattern checks reduce leakage risk but are not a proof that every possible identifier is absent.
+The initial source snapshot was curated without importing the original development Git history.
+Personal identity fields and local-user paths were removed or replaced with fictitious examples.
+Real environment files, credentials, personal career records, diagnostic history, crash dumps and host event exports are not included.
+Technical fixtures contain sanitized examples. Copyright and license notices are retained when applicable.
+
+The source repository can be public. This does not make your inputs or generated output suitable for publication.
+Keep real manifests, profiles, diagnostic output and local test artifacts outside the checkout.
+Review any patch, screenshot, example or support attachment for personal data before submitting it.
+Filename filters and automated pattern checks are useful safeguards, not a guarantee that arbitrary input is free of secrets.

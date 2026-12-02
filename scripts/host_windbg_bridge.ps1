@@ -113,6 +113,28 @@ function Find-CdbPath {
     return $result
 }
 
+function Receive-ProcessOutput {
+    param([System.Diagnostics.Process]$Process, [int]$TimeoutMilliseconds)
+    # Drain both pipes concurrently; synchronous reads can block before timeout handling.
+    $stdoutTask = $Process.StandardOutput.ReadToEndAsync()
+    $stderrTask = $Process.StandardError.ReadToEndAsync()
+    try {
+        $timedOut = -not $Process.WaitForExit($TimeoutMilliseconds)
+        if ($timedOut) {
+            try { $Process.Kill($true) } catch { try { $Process.Kill() } catch {} }
+            try { $null = $Process.WaitForExit(2000) } catch {}
+        }
+        # Descendant processes can retain pipe handles, so draining is also bounded.
+        try { $null = [System.Threading.Tasks.Task]::WaitAll([System.Threading.Tasks.Task[]]@($stdoutTask, $stderrTask), 2000) } catch {}
+        $stdout = if ($stdoutTask.Status -eq [System.Threading.Tasks.TaskStatus]::RanToCompletion) { $stdoutTask.Result } else { '' }
+        $stderr = if ($stderrTask.Status -eq [System.Threading.Tasks.TaskStatus]::RanToCompletion) { $stderrTask.Result } else { '' }
+        $exitCode = if (-not $timedOut -and $Process.HasExited) { $Process.ExitCode } else { $null }
+        return @{ TimedOut = $timedOut; ExitCode = $exitCode; StdOut = $stdout; StdErr = $stderr }
+    } finally {
+        $Process.Dispose()
+    }
+}
+
 function Test-DebuggerLaunch {
     param([string]$CdbPath)
     $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -132,13 +154,13 @@ function Test-DebuggerLaunch {
     } catch {
         return @{ LaunchOk = $false; ErrorKind = 'LAUNCH_ERROR'; NativeErrorCode = 0; Message = $_.Exception.Message }
     }
-    $so = $p.StandardOutput.ReadToEnd()
-    $se = $p.StandardError.ReadToEnd()
-    if (-not $p.WaitForExit(20000)) {
-        try { $p.Kill() } catch {}
+    $output = Receive-ProcessOutput -Process $p -TimeoutMilliseconds 20000
+    $so = $output.StdOut
+    $se = $output.StdErr
+    if ($output.TimedOut) {
         return @{ LaunchOk = $true; TimedOut = $true; ExitCode = $null; StdOut = $so; StdErr = $se; ErrorKind = 'TIMEOUT' }
     }
-    return @{ LaunchOk = $true; TimedOut = $false; ExitCode = $p.ExitCode; StdOut = $so; StdErr = $se; ErrorKind = 'OK' }
+    return @{ LaunchOk = $true; TimedOut = $false; ExitCode = $output.ExitCode; StdOut = $so; StdErr = $se; ErrorKind = 'OK' }
 }
 
 function Invoke-CdbAnalysis {
@@ -189,10 +211,10 @@ function Invoke-CdbAnalysis {
                   SANDBOX_INVOCATION = 'N/A'; ERROR = 'LAUNCH_ERROR: ' + $_.Exception.Message }
     }
 
-    $so = $p.StandardOutput.ReadToEnd()
-    $se = $p.StandardError.ReadToEnd()
-    if (-not $p.WaitForExit($TimeoutSec * 1000)) {
-        try { $p.Kill() } catch {}
+    $output = Receive-ProcessOutput -Process $p -TimeoutMilliseconds ($TimeoutSec * 1000)
+    $so = $output.StdOut
+    $se = $output.StdErr
+    if ($output.TimedOut) {
         return @{ DEBUGGER_FOUND = $true; DEBUGGER_PATH = $CdbPath; DUMP_PATH = $DumpPath; DUMP_ACCESS = 'OK';
                   EXIT_CODE = $null; OUTPUT_PATH = $logPath; SYMBOL_STATUS = 'UNKNOWN'; ANALYSIS_STATUS = 'TIMEOUT';
                   SANDBOX_INVOCATION = 'N/A'; ERROR = 'TIMEOUT' }
@@ -216,7 +238,7 @@ function Invoke-CdbAnalysis {
 
     return @{
         DEBUGGER_FOUND = $true; DEBUGGER_PATH = $CdbPath; DUMP_PATH = $DumpPath; DUMP_ACCESS = 'OK';
-        EXIT_CODE = $p.ExitCode; OUTPUT_PATH = $logPath; SYMBOL_STATUS = $symbolStatus;
+        EXIT_CODE = $output.ExitCode; OUTPUT_PATH = $logPath; SYMBOL_STATUS = $symbolStatus;
         ANALYSIS_STATUS = $analysisStatus; SANDBOX_INVOCATION = 'N/A'; ERROR = $null
     }
 }
